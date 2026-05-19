@@ -1,9 +1,8 @@
 import type { ChangeEvent } from "react";
 import css from "./SearchBox.module.css";
-import type { DebouncedState } from "use-debounce";
 
 interface SearchBoxProps {
-  onChangeSearch: DebouncedState<(newSearchValue: string) => void>;
+  onChangeSearch: (newSearchValue: string) => void;
 }
 
 function SearchBox({ onChangeSearch }: SearchBoxProps) {

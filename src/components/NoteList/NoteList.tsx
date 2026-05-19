@@ -5,9 +5,14 @@ import { deleteNote } from "../../services/noteService";
 import toast from "react-hot-toast";
 import { useState } from "react";
 
-function NoteList({ notes }: { notes: Note[] }) {
+interface NoteListProps {
+  notes: Note[];
+}
+
+function NoteList({ notes }: NoteListProps) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
+
   const mutation = useMutation({
     mutationFn: (id: string) => deleteNote(id),
     onSuccess: async () => {
@@ -16,13 +21,14 @@ function NoteList({ notes }: { notes: Note[] }) {
       setDeletingId(null);
     },
     onError: () => {
-      toast.error("Something is wrong, try again");
+      toast.error("Failed to delete note. Please try again.");
+      setDeletingId(null);
     },
   });
 
   const handleDelete = (id: string) => {
-    mutation.mutate(id);
     setDeletingId(id);
+    mutation.mutate(id);
   };
 
   return (
@@ -36,8 +42,9 @@ function NoteList({ notes }: { notes: Note[] }) {
             <button
               className={css.button}
               onClick={() => handleDelete(note.id)}
+              disabled={mutation.isPending && deletingId === note.id}
             >
-              {mutation.isPending && note.id === deletingId
+              {mutation.isPending && deletingId === note.id
                 ? "Deleting..."
                 : "Delete"}
             </button>

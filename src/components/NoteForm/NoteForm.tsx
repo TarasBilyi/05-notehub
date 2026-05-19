@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import css from "./NoteForm.module.css";
 import { createNote } from "../../services/noteService";
-import type { newNoteBody } from "../../types/note";
+import type { NewNoteBody } from "../../types/note";
 import toast from "react-hot-toast";
 import { ErrorMessage, Field, Form, Formik, type FormikHelpers } from "formik";
 import * as Yup from "yup";
@@ -16,7 +16,7 @@ function NoteForm({ onClose }: NoteFormProps) {
   const fieldId = useId();
 
   const mutation = useMutation({
-    mutationFn: (newNote: newNoteBody) => createNote(newNote),
+    mutationFn: (newNote: NewNoteBody) => createNote(newNote),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["notes"] });
       onClose();
@@ -43,15 +43,15 @@ function NoteForm({ onClose }: NoteFormProps) {
       .required("Tag is required"),
   });
 
-  const initialValues: newNoteBody = {
+  const initialValues: NewNoteBody = {
     title: "",
     content: "",
     tag: "Todo",
   };
 
   const handleSubmit = (
-    values: newNoteBody,
-    { resetForm }: FormikHelpers<newNoteBody>,
+    values: NewNoteBody,
+    { resetForm }: FormikHelpers<NewNoteBody>,
   ) => {
     mutation.mutate(values);
     resetForm();

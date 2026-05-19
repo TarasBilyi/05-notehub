@@ -20,22 +20,24 @@ function App() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["notes", searchQuery, currentPage],
     queryFn: () => fetchNotes(searchQuery, currentPage),
+    placeholderData: (previousData) => previousData,
   });
 
   const openModal = () => setIsModalOpen(true);
-
   const closeModal = () => setIsModalOpen(false);
 
-  const totalPages = data?.totalPages || 0;
+  const totalPages = data?.totalPages ?? 1;
 
   const onChangeSearch = useDebouncedCallback((newSearchValue: string) => {
     setSearchQuery(newSearchValue);
+    setCurrentPage(1);
   }, 500);
 
   return (
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox onChangeSearch={onChangeSearch} />
+
         {totalPages > 1 && (
           <Pagination
             totalPages={totalPages}
@@ -43,18 +45,20 @@ function App() {
             onPageChange={setCurrentPage}
           />
         )}
-        {
-          <button className={css.button} onClick={openModal}>
-            Create note +
-          </button>
-        }
+
+        <button className={css.button} onClick={openModal}>
+          Create note +
+        </button>
       </header>
+
       {data?.notes && data.notes.length > 0 && <NoteList notes={data.notes} />}
+
       {isModalOpen && (
         <Modal onClose={closeModal}>
           <NoteForm onClose={closeModal} />
         </Modal>
       )}
+
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
       <Toaster position="top-center" />

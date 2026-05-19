@@ -1,10 +1,8 @@
 import axios from "axios";
-import type { newNoteBody, Note } from "../types/note";
+import type { NewNoteBody, Note } from "../types/note";
 
 interface fetchNotesResponse {
   notes: Note[];
-  search: string;
-  perPage: number;
   totalPages: number;
 }
 const API_TOKEN = import.meta.env.VITE_NOTEHUB_TOKEN;
@@ -27,13 +25,13 @@ export async function fetchNotes(
     params: {
       page,
       perPage: 12,
-      search: searchQuery,
+      search: searchQuery || undefined,
     },
   });
   return data;
 }
 
-export async function createNote(newNote: newNoteBody): Promise<Note> {
+export async function createNote(newNote: NewNoteBody): Promise<Note> {
   const { data } = await api.post<Note>(ENDPOINT.NOTES, newNote);
   return data;
 }
